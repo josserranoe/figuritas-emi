@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🔁 Intercambio de Stickers — Mundial 2026</title>
+<style>
+:root {
+  --yellow:  #d97706;
+  --yellow-l:#fef9c3;
+  --yellow-d:#92400e;
+  --green:   #16a34a;
+  --green-l: #dcfce7;
+  --blue:    #2563eb;
+  --blue-l:  #dbeafe;
+  --blue-d:  #1d4ed8;
+  --red:     #dc2626;
+  --red-l:   #fee2e2;
+  --gray:    #6b7280;
+  --gray-l:  #f3f4f6;
+  --border:  #d1d5db;
+  --text:    #111827;
+  --text2:   #6b7280;
+  --radius:  10px;
+  --shadow:  0 2px 8px rgba(0,0,0,.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { min-height: 100%; background: #fffbeb; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+
+/* ===== HEADER ===== */
+.app-header {
+  background: linear-gradient(135deg, #92400e, #b45309);
+  color: white; padding: 14px 16px 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  position: sticky; top: 0; z-index: 100;
+}
+.app-header .logo { font-size: 1.6rem; }
+.app-header h1 { font-size: 1rem; font-weight: 800; }
+.app-header p  { font-size: .72rem; opacity: .8; margin-top: 1px; }
+.header-right  { margin-left: auto; }
+.btn-refresh {
+  background: rgba(255,255,255,.18); border: 1.5px solid rgba(255,255,255,.4);
+  border-radius: 9px; padding: 7px 13px; color: white; font-size: .8rem;
+  font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px;
+}
+.btn-refresh:active { background: rgba(255,255,255,.3); }
+.btn-refresh.loading { opacity: .6; pointer-events: none; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.spin { display: inline-block; animation: spin .8s linear infinite; }
+
+/* ===== WRAP ===== */
+.wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+
+/* ===== HERO BANNER ===== */
+.hero-banner {
+  background: linear-gradient(135deg, #b45309, #92400e);
+  color: white; border-radius: 16px; padding: 18px 16px 16px;
+  margin-bottom: 16px; text-align: center;
+  box-shadow: 0 4px 16px rgba(180,83,9,.3);
+}
+.hero-banner .icon { font-size: 2.8rem; margin-bottom: 6px; }
+.hero-banner h2 { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; }
+.hero-banner p  { font-size: .82rem; opacity: .85; line-height: 1.4; }
+.hero-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-top: 14px;
+}
+.hero-stat {
+  background: rgba(255,255,255,.15); border-radius: 10px; padding: 10px;
+  text-align: center;
+}
+.hero-stat .n { font-size: 1.6rem; font-weight: 900; line-height: 1; }
+.hero-stat .l { font-size: .62rem; font-weight: 700; opacity: .8; margin-top: 2px; text-transform: uppercase; }
+
+/* ===== INSTRUCTIONS CARD ===== */
+.info-card {
+  background: var(--yellow-l); border: 1.5px solid #fde68a; border-radius: 14px;
+  padding: 13px 14px; margin-bottom: 14px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.info-card .ii { font-size: 1.4rem; flex-shrink: 0; }
+.info-card p { font-size: .82rem; color: var(--yellow-d); line-height: 1.5; font-weight: 600; }
+
+/* ===== SECTION TITLE ===== */
+.section-title {
+  font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--text2); margin: 18px 0 10px; display: flex; align-items: center; gap: 6px;
+}
+.section-title::after { content: ''; flex: 1; height: 1.5px; background: var(--border); }
+
+/* ===== COUNTRY BLOCK ===== */
+.country-block {
+  background: white; border-radius: 14px; padding: 14px; margin-bottom: 10px;
+  box-shadow: var(--shadow); border-left: 4px solid var(--yellow);
+}
+.country-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.country-name { font-size: .95rem; font-weight: 800; }
+.country-grupo { font-size: .72rem; color: var(--text2); margin-top: 2px; }
+.rep-badge {
+  background: var(--yellow-l); color: var(--yellow); font-size: .72rem;
+  font-weight: 800; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid #fde68a; flex-shrink: 0;
+}
+.sticker-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sticker-chip {
+  background: var(--yellow-l); color: var(--yellow-d); border: 1.5px solid #fde68a;
+  border-radius: 8px; padding: 5px 11px; font-size: .8rem; font-weight: 800;
+  letter-spacing: -.2px;
+}
+
+/* ===== ESTADOS ===== */
+.loading-state {
+  text-align: center; padding: 60px 20px; color: var(--text2);
+}
+.loading-state .big { font-size: 3rem; margin-bottom: 12px; }
+.loading-state p { font-size: .9rem; line-height: 1.5; }
+
+.empty-state {
+  text-align: center; padding: 60px 20px;
+  background: white; border-radius: 16px; box-shadow: var(--shadow);
+}
+.empty-state .big { font-size: 3rem; margin-bottom: 12px; }
+.empty-state h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 6px; }
+.empty-state p { font-size: .85rem; color: var(--text2); line-height: 1.5; }
+
+.error-state {
+  background: var(--red-l); border: 1.5px solid #fca5a5; border-radius: 14px;
+  padding: 16px; margin: 20px 0; text-align: center;
+}
+.error-state .big { font-size: 2.5rem; margin-bottom: 8px; }
+.error-state h3 { font-size: .95rem; font-weight: 800; color: var(--red); margin-bottom: 6px; }
+.error-state p { font-size: .82rem; color: var(--red); line-height: 1.5; }
+
+.no-api-state {
+  background: var(--blue-l); border: 1.5px solid #bfdbfe; border-radius: 16px;
+  padding: 20px 16px; text-align: center; margin: 20px 0;
+}
+.no-api-state .big { font-size: 3rem; margin-bottom: 10px; }
+.no-api-state h3 { font-size: 1rem; font-weight: 800; color: var(--blue-d); margin-bottom: 8px; }
+.no-api-state p { font-size: .82rem; color: var(--blue); line-height: 1.6; }
+.no-api-state code {
+  background: white; border: 1px solid var(--border); border-radius: 5px;
+  padding: 1px 6px; font-size: .78rem; display: inline-block; margin-top: 6px;
+  word-break: break-all; color: #374151;
+}
+
+/* ===== FOOTER ===== */
+.page-footer {
+  text-align: center; margin-top: 30px; padding: 14px;
+  font-size: .72rem; color: var(--text2); line-height: 1.6;
+}
+.page-footer a { color: var(--blue); text-decoration: none; font-weight: 700; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1f2937; color: white; padding: 9px 18px; border-radius: 999px;
+  font-size: .82rem; font-weight: 700; z-index: 400; opacity: 0;
+  transition: all .28s; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <span class="logo">🔁</span>
+  <div>
+    <h1>Intercambio de Stickers</h1>
+    <p>Mundial 2026</p>
+  </div>
+  <div class="header-right">
+    <button class="btn-refresh" id="btnRefresh" onclick="cargarDatos()">
+      <span id="refreshIcon">🔄</span> Actualizar
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CONTENIDO PRINCIPAL -->
+<div class="wrap">
+  <div id="mainContent">
+    <!-- Se llena con JS -->
+    <div class="loading-state">
+      <div class="big">⏳</div>
+      <p>Cargando stickers disponibles…</p>
+    </div>
+  </div>
+</div>
+
+<div class="page-footer">
+  Álbum Mundial 2026 · Vista de Intercambio<br>
+  Solo lectura · Hecho con ⚽
+</div>
+
+<script>
+// ─── CATÁLOGO (igual que la app principal) ────────────────────────────
+function gen(prefix, from, to) {
+  const a = [];
+  for (let i = from; i <= to; i++) a.push(prefix + String(i).padStart(2,'0'));
+  return a;
+}
+const CATALOG = {
+  "Grupo A":  { "México":gen("MEX",1,20), "Sudáfrica":gen("RSA",1,20), "Corea del Sur":gen("KOR",1,20), "Rep Checa":gen("CZE",1,20) },
+  "Grupo B":  { "Canadá":gen("CAN",1,20), "Bosnia y Herzegovina":gen("BIH",1,20), "Qatar":gen("QAT",1,20), "Suiza":gen("SUI",1,20) },
+  "Grupo C":  { "Brasil":gen("BRA",1,20), "Marruecos":gen("MAR",1,20), "Haití":gen("HAI",1,20), "Escocia":gen("SCO",1,20) },
+  "Grupo D":  { "Estados Unidos":gen("USA",1,20), "Paraguay":gen("PAR",1,20), "Australia":gen("AUS",1,20), "Turquía":gen("TUR",1,20) },
+  "Grupo E":  { "Alemania":gen("GER",1,20), "Curazao":gen("CUW",1,20), "Costa de Marfil":gen("CIV",1,20), "Ecuador":gen("ECU",1,20) },
+  "Grupo F":  { "Países Bajos":gen("NED",1,20), "Japón":gen("JPN",1,20), "Suecia":gen("SWE",1,20), "Túnez":gen("TUN",1,20) },
+  "Grupo G":  { "Bélgica":gen("BEL",1,20), "Egipto":gen("EGY",1,20), "Irán":gen("IRN",1,20), "Nueva Zelanda":gen("NZL",1,20) },
+  "Grupo H":  { "España":gen("ESP",1,20), "Cabo Verde":gen("CPV",1,20), "Arabia Saudita":gen("KSA",1,20), "Uruguay":gen("URU",1,20) },
+  "Grupo I":  { "Francia":gen("FRA",1,20), "Senegal":gen("SEN",1,20), "Irak":gen("IRQ",1,20), "Noruega":gen("NOR",1,20) },
+  "Grupo J":  { "Argentina":gen("ARG",1,20), "Argelia":gen("ALG",1,20), "Austria":gen("AUT",1,20), "Jordania":gen("JOR",1,20) },
+  "Grupo K":  { "Portugal":gen("POR",1,20), "Rep D del Congo":gen("COD",1,20), "Uzbekistán":gen("UZB",1,20), "Colombia":gen("COL",1,20) },
+  "Grupo L":  { "Inglaterra":gen("ENG",1,20), "Croacia":gen("CRO",1,20), "Ghana":gen("GHA",1,20), "Panamá":gen("PAN",1,20) },
+  "FIFA":      { "FIFA":["FWC00","FWC01","FWC02","FWC03","FWC04","FWC05","FWC06","FWC07","FWC08","FWC09","FWC10","FWC11","FWC12","FWC13","FWC14","FWC15","FWC16","FWC17","FWC18","FWC19"] },
+  "COCA COLA": { "COCA COLA":gen("CC",1,14) },
+};
+
+// ─── OBTENER API URL DESDE ?api= ─────────────────────────────────────
+function getApiUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('api') || '';
+  } catch(e) { return ''; }
+}
+
+// ─── CARGAR DATOS ─────────────────────────────────────────────────────
+async function cargarDatos() {
+  const apiUrl = getApiUrl();
+  const content = document.getElementById('mainContent');
+  const btn = document.getElementById('btnRefresh');
+  const icon = document.getElementById('refreshIcon');
+
+  // Sin URL configurada
+  if (!apiUrl) {
+    renderSinApi(content);
+    return;
+  }
+
+  // Animación de carga
+  btn.classList.add('loading');
+  icon.innerHTML = '<span class="spin">⏳</span>';
+  content.innerHTML = `
+    <div class="loading-state">
+      <div class="big">⏳</div>
+      <p>Consultando stickers disponibles…<br><small>Esto puede tardar unos segundos</small></p>
+    </div>`;
+
+  try {
+    const res = await fetch(apiUrl, {
+      method: 'GET',
+      redirect: 'follow'
+    });
+
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+
+    if (json.status === 'error') throw new Error(json.message);
+    if (!json.stickers) throw new Error('Respuesta inesperada del servidor');
+
+    renderRepetidas(content, json.stickers);
+    showToast('✅ Actualizado', 2000);
+
+  } catch(err) {
+    renderError(content, err.message || 'Error de conexión');
+  } finally {
+    btn.classList.remove('loading');
+    icon.textContent = '🔄';
+  }
+}
+
+// ─── RENDER: SIN API ─────────────────────────────────────────────────
+function renderSinApi(container) {
+  container.innerHTML = `
+    <div class="no-api-state">
+      <div class="big">🔗</div>
+      <h3>Link de intercambio incompleto</h3>
+      <p>Este link necesita estar generado desde la app principal del álbum.<br><br>
+         Si eres el dueño del álbum, abre la app, ve a la pantalla de Configuración (⚽×5) y usa el botón <strong>"Copiar link de intercambio"</strong>.</p>
+    </div>`;
+}
+
+// ─── RENDER: ERROR ────────────────────────────────────────────────────
+function renderError(container, msg) {
+  container.innerHTML = `
+    <div class="error-state">
+      <div class="big">⚠️</div>
+      <h3>No se pudo cargar la información</h3>
+      <p>Revisa tu conexión a internet e intenta de nuevo.<br><small>${msg}</small></p>
+    </div>
+    <div style="text-align:center; margin-top:16px;">
+      <button onclick="cargarDatos()" style="
+        padding: 12px 24px; background: var(--blue); color: white; border: none;
+        border-radius: 10px; font-size: .9rem; font-weight: 800; cursor: pointer;">
+        🔄 Intentar de nuevo
+      </button>
+    </div>`;
+}
+
+// ─── RENDER: REPETIDAS ───────────────────────────────────────────────
+function renderRepetidas(container, stickers) {
+  // Agrupar repetidas por país (usando el catálogo)
+  const bloques = [];
+  let totalRep = 0;
+
+  for (const [grupoName, paises] of Object.entries(CATALOG)) {
+    for (const [paisName, codes] of Object.entries(paises)) {
+      const repetidas = codes.filter(c => stickers[c] === 'repeated');
+      if (repetidas.length === 0) continue;
+      totalRep += repetidas.length;
+      bloques.push({ grupoName, paisName, repetidas });
+    }
+  }
+
+  let html = `
+    <!-- Hero -->
+    <div class="hero-banner">
+      <div class="icon">🔁</div>
+      <h2>Stickers disponibles para intercambio</h2>
+      <p>Estos son los stickers que tenemos repetidos.<br>¡Contáctanos si te falta alguno!</p>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="n">${totalRep}</div>
+          <div class="l">🔁 Repetidos</div>
+        </div>
+        <div class="hero-stat">
+          <div class="n">${bloques.length}</div>
+          <div class="l">🌎 Países</div>
+        </div>
+      </div>
+    </div>`;
+
+  if (totalRep === 0) {
+    html += `
+      <div class="empty-state">
+        <div class="big">🎉</div>
+        <h3>¡Sin repetidos por ahora!</h3>
+        <p>Todavía no hay stickers repetidos.<br>Vuelve a checar más tarde — ¡seguimos abriendo sobres!</p>
+      </div>`;
+  } else {
+    html += `
+      <div class="info-card">
+        <div class="ii">💬</div>
+        <p>¿Tienes alguno de estos y quieres canjearlo? ¡Habla con nosotros!</p>
+      </div>
+      <div class="section-title">Repetidos por país</div>`;
+
+    for (const { grupoName, paisName, repetidas } of bloques) {
+      const chipsHtml = repetidas.map(c =>
+        `<span class="sticker-chip">${c}</span>`
+      ).join('');
+      html += `
+        <div class="country-block">
+          <div class="country-header">
+            <div>
+              <div class="country-name">${paisName}</div>
+              <div class="country-grupo">${grupoName}</div>
+            </div>
+            <span class="rep-badge">🔁 ${repetidas.length} repetida${repetidas.length > 1 ? 's' : ''}</span>
+          </div>
+          <div class="sticker-chips">${chipsHtml}</div>
+        </div>`;
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────
+function showToast(msg, ms = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+cargarDatos();
+</script>
+</body>
+</html>

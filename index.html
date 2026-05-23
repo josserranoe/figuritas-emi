@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>⚽ Mis Stickers — Mundial 2026</title>
+<style>
+:root {
+  --blue:    #2563eb;
+  --blue-l:  #dbeafe;
+  --blue-d:  #1d4ed8;
+  --green:   #16a34a;
+  --green-l: #dcfce7;
+  --yellow:  #d97706;
+  --yellow-l:#fef9c3;
+  --red:     #dc2626;
+  --red-l:   #fee2e2;
+  --gray:    #6b7280;
+  --gray-l:  #f3f4f6;
+  --border:  #d1d5db;
+  --text:    #111827;
+  --text2:   #6b7280;
+  --radius:  10px;
+  --shadow:  0 2px 8px rgba(0,0,0,.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #f0f4ff; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+
+/* ===== HEADER ===== */
+.app-header {
+  background: linear-gradient(135deg, #1d4ed8, #1e40af);
+  color: white; padding: 14px 16px 12px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.2);
+  position: sticky; top: 0; z-index: 100;
+}
+.app-header .logo { font-size: 1.6rem; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.app-header h1 { font-size: 1rem; font-weight: 800; }
+.app-header p  { font-size: .72rem; opacity: .8; margin-top: 1px; }
+.header-right  { margin-left: auto; display: flex; gap: 6px; }
+.btn-hdr {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+  border-radius: 8px; padding: 6px 11px; color: white; font-size: .78rem;
+  font-weight: 700; cursor: pointer;
+}
+.btn-hdr:active { background: rgba(255,255,255,.28); }
+
+/* ===== SCREENS ===== */
+.screen { display: none; min-height: calc(100vh - 58px); }
+.screen.active { display: block; }
+.wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+
+/* ===== SHARED COMPONENTS ===== */
+.card {
+  background: white; border-radius: 14px; padding: 16px;
+  box-shadow: var(--shadow); margin-bottom: 12px;
+}
+.card h3 { font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text2); margin-bottom: 12px; }
+.section-title { font-size: 1rem; font-weight: 800; margin: 20px 0 10px; color: var(--text); }
+.btn-primary {
+  width: 100%; padding: 16px; background: var(--blue); color: white;
+  border: none; border-radius: var(--radius); font-size: 1.05rem; font-weight: 800;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 14px rgba(37,99,235,.35); transition: transform .1s;
+}
+.btn-primary:active { transform: scale(.97); }
+.btn-primary:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-secondary {
+  width: 100%; padding: 16px; background: white; color: var(--text);
+  border: 2px solid var(--border); border-radius: var(--radius);
+  font-size: 1.05rem; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform .1s;
+}
+.btn-secondary:active { background: var(--gray-l); transform: scale(.97); }
+.btn-back {
+  background: var(--gray-l); border: none; border-radius: 8px;
+  padding: 8px 12px; font-size: .82rem; font-weight: 700; color: var(--text); cursor: pointer;
+}
+.btn-back:active { background: var(--border); }
+
+/* ===== DASHBOARD ===== */
+.dash-hero {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 60%, #1e3a8a 100%);
+  margin: -16px -14px 16px; padding: 20px 16px 22px; color: white;
+}
+.dash-hero h2 { font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+.kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.kpi {
+  background: rgba(255,255,255,.13); border-radius: 10px; padding: 10px 6px; text-align: center;
+}
+.kpi .n { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+.kpi .l { font-size: .6rem; font-weight: 700; opacity: .8; margin-top: 3px; text-transform: uppercase; }
+.kpi.pct { grid-column: span 4; background: rgba(255,255,255,.18); }
+.kpi.pct .n { font-size: 2rem; }
+
+.progress-section { margin-bottom: 4px; }
+.progress-label { display: flex; justify-content: space-between; font-size: .8rem; font-weight: 700; margin-bottom: 6px; }
+.progress-bg { height: 14px; background: rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; background: #4ade80; border-radius: 999px; transition: width .6s ease; }
+
+/* Dashboard action buttons */
+.dash-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.dash-btn {
+  padding: 18px 10px; border: none; border-radius: 14px; cursor: pointer;
+  font-size: .9rem; font-weight: 800; display: flex; flex-direction: column;
+  align-items: center; gap: 6px; transition: transform .1s; box-shadow: var(--shadow);
+}
+.dash-btn:active { transform: scale(.95); }
+.dash-btn .icon { font-size: 2rem; line-height: 1; }
+.dash-btn.registrar { background: var(--blue); color: white; box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.dash-btn.repetidas { background: white; color: var(--yellow); border: 2px solid #fde68a; }
+.dash-btn.repetidas .sub { color: var(--text2); }
+.dash-btn .sub { font-size: .72rem; font-weight: 600; }
+.dash-btn-share {
+  width: 100%; padding: 14px 10px; border: none; border-radius: 14px; cursor: pointer;
+  font-size: .9rem; font-weight: 800; display: flex; align-items: center;
+  justify-content: center; gap: 8px; transition: transform .1s; box-shadow: var(--shadow);
+  background: var(--green-l); color: var(--green); border: 2px solid #bbf7d0;
+  margin-bottom: 12px;
+}
+.dash-btn-share:active { transform: scale(.97); background: #dcfce7; }
+
+/* Progress by group */
+.group-row { margin-bottom: 10px; }
+.group-name { font-size: .8rem; font-weight: 700; color: var(--text2); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .3px; }
+.group-countries { display: flex; flex-direction: column; gap: 5px; }
+.country-row { display: flex; align-items: center; gap: 8px; }
+.country-name { font-size: .8rem; font-weight: 600; width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.country-bar-bg { flex: 1; height: 10px; background: var(--gray-l); border-radius: 999px; overflow: hidden; }
+.country-bar-fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+.country-pct { font-size: .72rem; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+
+/* ===== SELECTOR ===== */
+.selector-hero { text-align: center; margin-bottom: 20px; }
+.selector-hero .ball { font-size: 3rem; margin-bottom: 6px; }
+.selector-hero h2 { font-size: 1.2rem; font-weight: 800; }
+.selector-hero p  { font-size: .83rem; color: var(--text2); margin-top: 3px; }
+.field-group { margin-bottom: 14px; }
+.field-group label { display: block; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.field-group select {
+  width: 100%; padding: 13px 16px; font-size: .95rem; font-weight: 600;
+  border: 2px solid var(--border); border-radius: var(--radius);
+  background: white; color: var(--text); appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+  box-shadow: var(--shadow); cursor: pointer;
+}
+.field-group select:focus { outline: none; border-color: var(--blue); }
+.field-group select:disabled { opacity: .4; cursor: not-allowed; }
+.quick-access { background: white; border-radius: 12px; padding: 14px; box-shadow: var(--shadow); margin-top: 16px; }
+.quick-access h3 { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text2); margin-bottom: 10px; }
+.quick-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1.5px solid var(--border); background: white; color: var(--text2); cursor: pointer; transition: all .15s; }
+.chip:active { border-color: var(--blue); color: var(--blue); background: var(--blue-l); }
+
+/* ===== GRID ===== */
+.grid-header {
+  background: white; border-bottom: 2px solid var(--border);
+  padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+  position: sticky; top: 58px; z-index: 90; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.grid-header-info { flex: 1; min-width: 0; }
+.grupo-badge { display: inline-block; background: var(--blue-l); color: var(--blue-d); font-size: .68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; margin-bottom: 2px; }
+.pais-name { font-size: 1rem; font-weight: 800; }
+.sel-count { background: var(--blue); color: white; font-size: .75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; flex-shrink: 0; min-width: 58px; text-align: center; }
+.sel-count.zero { background: var(--gray-l); color: var(--gray); }
+.sticker-grid-wrap { padding: 12px 12px 120px; max-width: 480px; margin: 0 auto; }
+.sticker-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+.sticker-btn {
+  aspect-ratio: 1.4; border-radius: 8px; border: 2.5px solid var(--border);
+  background: white; font-size: .72rem; font-weight: 800; color: var(--text);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: transform .08s; user-select: none; -webkit-user-select: none;
+  position: relative; overflow: hidden; letter-spacing: -.3px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.07);
+}
+.sticker-btn:active { transform: scale(.91); }
+.sticker-btn.state-pending  { background: white; border-color: var(--border); color: var(--text); }
+.sticker-btn.state-selected { background: var(--blue); border-color: var(--blue-d); color: white; box-shadow: 0 3px 10px rgba(37,99,235,.35); transform: scale(1.04); }
+.sticker-btn.state-obtained { background: var(--green-l); border-color: var(--green); color: var(--green); }
+.sticker-btn.state-obtained::after { content:'✓'; position:absolute; top:1px; right:3px; font-size:.55rem; color:var(--green); font-weight:900; }
+.sticker-btn.state-repeated { background: var(--yellow-l); border-color: var(--yellow); color: var(--yellow); }
+.sticker-btn.state-repeated::after { content:'2×'; position:absolute; top:1px; right:3px; font-size:.5rem; color:var(--yellow); font-weight:900; }
+.sticker-btn.state-selected::after { display:none; }
+.footer-fixed {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: white; border-top: 1.5px solid var(--border);
+  padding: 10px 14px 18px; box-shadow: 0 -4px 20px rgba(0,0,0,.1); z-index: 200;
+}
+.footer-row { display: flex; gap: 10px; align-items: center; max-width: 480px; margin: 0 auto; }
+.btn-clear { padding: 13px 14px; border-radius: var(--radius); background: var(--gray-l); border: none; font-size: .85rem; font-weight: 700; color: var(--text2); cursor: pointer; flex-shrink: 0; }
+.btn-clear:active { background: var(--border); }
+.btn-registrar { flex: 1; padding: 13px; background: var(--blue); color: white; border: none; border-radius: var(--radius); font-size: .95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(37,99,235,.35); }
+.btn-registrar:active { transform: scale(.97); }
+.btn-registrar:disabled { background: #9ca3af; box-shadow: none; cursor: not-allowed; }
+.badge-n { background: rgba(255,255,255,.25); border-radius: 999px; padding: 2px 8px; font-size: .75rem; font-weight: 900; }
+@keyframes pulse-sel { 0%{box-shadow:0 0 0 0 rgba(37,99,235,.4)} 70%{box-shadow:0 0 0 8px rgba(37,99,235,0)} 100%{box-shadow:0 0 0 0 rgba(37,99,235,0)} }
+.sticker-btn.just-sel { animation: pulse-sel .4s ease-out; }
+
+/* ===== REPETIDAS ===== */
+.rep-empty { text-align: center; padding: 48px 20px; color: var(--text2); }
+.rep-empty .icon { font-size: 3rem; margin-bottom: 10px; }
+.rep-empty p { font-size: .9rem; }
+.rep-country-block { background: white; border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
+.rep-country-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rep-country-name { font-size: .95rem; font-weight: 800; }
+.rep-country-grupo { font-size: .72rem; color: var(--text2); }
+.rep-badge { background: var(--yellow-l); color: var(--yellow); font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid #fde68a; }
+.rep-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rep-chip { background: var(--yellow-l); color: var(--yellow); border: 1.5px solid #fde68a; border-radius: 8px; padding: 5px 10px; font-size: .78rem; font-weight: 800; }
+
+/* ===== CONFIG ===== */
+.config-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.config-step { background: white; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); display: flex; gap: 10px; align-items: flex-start; }
+.step-num { background: var(--blue); color: white; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 900; flex-shrink: 0; margin-top: 1px; }
+.step-text h4 { font-size: .88rem; font-weight: 700; margin-bottom: 2px; }
+.step-text p  { font-size: .78rem; color: var(--text2); line-height: 1.5; }
+.step-text code { background: var(--gray-l); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; font-size: .75rem; }
+.url-input-wrap { margin-bottom: 14px; }
+.url-input-wrap label { display: block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+.url-input { width: 100%; padding: 11px 13px; font-size: .82rem; border: 2px solid var(--border); border-radius: var(--radius); background: white; font-family: monospace; }
+.url-input:focus { outline: none; border-color: var(--blue); }
+.url-input::placeholder { color: #9ca3af; font-family: sans-serif; font-size: .8rem; }
+.status-badge { display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 10px; margin-bottom: 14px; font-size: .82rem; font-weight: 600; }
+.status-badge.ok   { background: var(--green-l); color: var(--green); }
+.status-badge.warn { background: #fef3c7; color: #92400e; }
+.status-badge .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.status-badge.ok .dot  { background: var(--green); }
+.status-badge.warn .dot { background: var(--yellow); }
+.btn-save-url { width: 100%; padding: 13px; background: var(--green); color: white; border: none; border-radius: var(--radius); font-size: .95rem; font-weight: 800; cursor: pointer; margin-bottom: 20px; }
+.btn-save-url:active { transform: scale(.97); }
+.divider { border: none; border-top: 2px dashed var(--border); margin: 20px 0; }
+.btn-reset-trigger { width: 100%; padding: 13px; background: var(--red-l); color: var(--red); border: 2px solid #fca5a5; border-radius: var(--radius); font-size: .95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn-reset-trigger:active { background: #fecaca; }
+.btn-share-link { width: 100%; padding: 13px; background: var(--yellow-l); color: var(--yellow-d); border: 2px solid #fde68a; border-radius: var(--radius); font-size: .95rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.btn-share-link:active { background: #fef08a; }
+.share-box { background: white; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 10px 13px; font-size: .75rem; color: var(--text2); margin-bottom: 14px; word-break: break-all; font-family: monospace; display: none; line-height: 1.5; }
+.share-box.visible { display: block; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  z-index: 300; display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: white; border-radius: 20px 20px 0 0;
+  padding: 18px 18px 30px; width: 100%; max-width: 480px;
+  transform: translateY(100%); transition: transform .25s cubic-bezier(.22,1,.36,1);
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 14px; }
+.modal-title { font-size: 1.1rem; font-weight: 800; text-align: center; margin-bottom: 4px; }
+.modal-desc  { font-size: .84rem; color: var(--text2); text-align: center; margin-bottom: 14px; line-height: 1.5; }
+.modal-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; justify-content: center; }
+.modal-chip  { background: var(--blue); color: white; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.modal-btns  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.modal-cancel  { padding: 13px; border-radius: var(--radius); background: var(--gray-l); border: none; font-size: .9rem; font-weight: 700; color: var(--text); cursor: pointer; }
+.modal-confirm { padding: 13px; border-radius: var(--radius); background: var(--green); border: none; color: white; font-size: .9rem; font-weight: 800; cursor: pointer; }
+.modal-confirm.danger { background: var(--red); }
+.modal-confirm:active { transform: scale(.97); }
+.modal-warn-box { background: var(--red-l); border: 1.5px solid #fca5a5; border-radius: 10px; padding: 12px 14px; font-size: .82rem; color: var(--red); margin-bottom: 16px; line-height: 1.5; }
+
+/* ===== TOAST & SUCCESS ===== */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(16px); background: #1f2937; color: white; padding: 9px 18px; border-radius: 999px; font-size: .82rem; font-weight: 700; z-index: 400; opacity: 0; transition: all .28s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.3); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.success-overlay { position: fixed; inset: 0; background: rgba(22,163,74,.95); z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.success-overlay.show { opacity: 1; pointer-events: all; }
+.success-overlay .big-check { font-size: 5rem; }
+.success-overlay h2 { font-size: 1.5rem; font-weight: 900; color: white; }
+.success-overlay p  { font-size: .95rem; color: rgba(255,255,255,.85); }
+
+.leyenda { background: white; border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow); margin-top: 14px; }
+.leyenda h3 { font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--text2); margin-bottom: 9px; }
+.leyenda-items { display: flex; flex-wrap: wrap; gap: 10px; }
+.li { display: flex; align-items: center; gap: 6px; font-size: .78rem; }
+.li-dot { width: 26px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: .6rem; font-weight: 900; flex-shrink: 0; }
+.li-dot.white  { background: white; border: 2px solid var(--border); color: var(--gray); }
+.li-dot.blue   { background: var(--blue); color: white; }
+.li-dot.green  { background: var(--green-l); color: var(--green); }
+.li-dot.yellow { background: var(--yellow-l); color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <span class="logo" id="secretLogo" onclick="secretTap()">⚽</span>
+  <div>
+    <h1>Mis Stickers</h1>
+    <p>Mundial 2026</p>
+  </div>
+  <div class="header-right">
+    <button class="btn-hdr" onclick="showScreen('dashboard')">🏠</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="successOverlay">
+  <div class="big-check">✅</div>
+  <h2 id="successTitle">¡Registrados!</h2>
+  <p id="successMsg">Stickers guardados</p>
+</div>
+
+<!-- MODAL: Confirmar Registro -->
+<div class="modal-overlay" id="modalRegistro" onclick="closeModalOutside(event,'modalRegistro')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✅ Confirmar registro</div>
+    <p class="modal-desc" id="modalRegDesc"></p>
+    <div class="modal-chips" id="modalRegChips"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('modalRegistro')">Cancelar</button>
+      <button class="modal-confirm" onclick="confirmarRegistro()">¡Guardar!</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Reiniciar -->
+<div class="modal-overlay" id="modalReset" onclick="closeModalOutside(event,'modalReset')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⚠️ Reiniciar registro</div>
+    <div class="modal-warn-box">
+      Esto borrará <strong>todos los stickers registrados</strong>. El álbum quedará como nuevo (todos en cero). Esta acción no se puede deshacer.
+    </div>
+    <p class="modal-desc">¿Estás seguro de que quieres reiniciar?</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal('modalReset')">Cancelar</button>
+      <button class="modal-confirm danger" onclick="confirmarReset()">Sí, reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SCREEN: DASHBOARD                                   -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-dashboard">
+  <div class="wrap">
+
+    <!-- Hero con KPIs -->
+    <div class="dash-hero">
+      <h2>🏆 Mi Álbum Mundial 2026</h2>
+      <div class="progress-section" style="margin-bottom:14px;">
+        <div class="progress-label">
+          <span id="dashPct">0%</span>
+          <span id="dashCount">0 / 994 stickers</span>
+        </div>
+        <div class="progress-bg">
+          <div class="progress-fill" id="dashBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="n" id="dOk">0</div>   <div class="l">✅ Tengo</div></div>
+        <div class="kpi"><div class="n" id="dMiss">994</div><div class="l">❌ Faltan</div></div>
+        <div class="kpi"><div class="n" id="dRep">0</div>   <div class="l">🔁 Repetidas</div></div>
+        <div class="kpi"><div class="n" id="dTotal">994</div><div class="l">📦 Total</div></div>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="dash-actions">
+      <button class="dash-btn registrar" onclick="showScreen('selector')">
+        <span class="icon">🎯</span>
+        <span>Registrar</span>
+        <span class="sub">Agregar stickers</span>
+      </button>
+      <button class="dash-btn repetidas" onclick="showRepetidas()">
+        <span class="icon">🔁</span>
+        <span>Repetidas</span>
+        <span class="sub">Ver por país</span>
+      </button>
+    </div>
+
+    <!-- Botón compartir repetidas -->
+    <button class="dash-btn-share" onclick="compartirRepetidas()">
+      🔗 Compartir mis stickers repetidos con amigos
+    </button>
+
+    <!-- Avance por grupo -->
+    <div class="card">
+      <h3>📊 Avance por grupo y país</h3>
+      <div id="groupProgress"></div>
+    </div>
+
+    <!-- Leyenda -->
+    <div class="leyenda">
+      <h3>Colores en el registro</h3>
+      <div class="leyenda-items">
+        <div class="li"><div class="li-dot white">01</div>Faltante</div>
+        <div class="li"><div class="li-dot blue">01</div>Seleccionado</div>
+        <div class="li"><div class="li-dot green">✓</div>Obtenido</div>
+        <div class="li"><div class="li-dot yellow">2×</div>Repetido</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SCREEN: SELECTOR                                    -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-selector">
+  <div class="wrap">
+
+    <div style="margin-bottom:14px;">
+      <button class="btn-back" onclick="showScreen('dashboard')">← Volver</button>
+    </div>
+
+    <div class="selector-hero">
+      <div class="ball">⚽</div>
+      <h2>¿Qué stickers abriste hoy?</h2>
+      <p>Elige el grupo y el país para registrar</p>
+    </div>
+
+    <div class="field-group">
+      <label>🏷️ Grupo</label>
+      <select id="selGrupo" onchange="onGrupoChange()">
+        <option value="">— Selecciona un grupo —</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>🌎 País</label>
+      <select id="selPais" disabled onchange="onPaisChange()">
+        <option value="">— Primero elige un grupo —</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" id="btnVer" disabled onclick="irAGrid()" style="margin-top:4px;">
+      Ver stickers →
+    </button>
+
+    <div class="quick-access">
+      <h3>⚡ Accesos rápidos</h3>
+      <div class="quick-chips">
+        <div class="chip" onclick="quickGo('Grupo A','México')">🇲🇽 México</div>
+        <div class="chip" onclick="quickGo('Grupo J','Argentina')">🇦🇷 Argentina</div>
+        <div class="chip" onclick="quickGo('Grupo C','Brasil')">🇧🇷 Brasil</div>
+        <div class="chip" onclick="quickGo('Grupo I','Francia')">🇫🇷 Francia</div>
+        <div class="chip" onclick="quickGo('Grupo H','España')">🇪🇸 España</div>
+        <div class="chip" onclick="quickGo('Grupo D','Estados Unidos')">🇺🇸 USA</div>
+        <div class="chip" onclick="quickGo('FIFA','FIFA')">🏆 FIFA</div>
+        <div class="chip" onclick="quickGo('COCA COLA','COCA COLA')">🥤 Coca Cola</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SCREEN: GRID                                        -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-grid">
+
+  <div class="grid-header">
+    <button class="btn-back" onclick="showScreen('selector')">← Volver</button>
+    <div class="grid-header-info">
+      <div class="grupo-badge" id="gridGrupoBadge">Grupo A</div>
+      <div class="pais-name" id="gridPaisName">México</div>
+    </div>
+    <div class="sel-count zero" id="selCount">0 sel.</div>
+  </div>
+
+  <div class="sticker-grid-wrap">
+    <div class="sticker-grid" id="stickerGrid"></div>
+  </div>
+
+  <div class="footer-fixed">
+    <div class="footer-row">
+      <button class="btn-clear" onclick="limpiarSeleccion()">✕</button>
+      <button class="btn-registrar" id="btnRegistrar" disabled onclick="abrirModalRegistro()">
+        Registrar <span class="badge-n" id="badgeCount">0</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SCREEN: REPETIDAS                                   -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-repetidas">
+  <div class="wrap">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+      <button class="btn-back" onclick="showScreen('dashboard')">← Volver</button>
+      <div>
+        <div style="font-size:1rem; font-weight:800;">🔁 Stickers Repetidas</div>
+        <div style="font-size:.75rem; color:var(--text2);" id="repSubtitle">Para intercambiar</div>
+      </div>
+    </div>
+    <div id="repetidasContent"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SCREEN: CONFIG (acceso secreto ⚽×5)               -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="screen" id="screen-config">
+  <div class="wrap">
+
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:18px;">
+      <button class="btn-back" onclick="showScreen('dashboard')">← Volver</button>
+      <div style="font-size:1rem; font-weight:800;">⚙️ Configuración</div>
+    </div>
+
+    <div id="urlStatusBadge" class="status-badge warn">
+      <div class="dot"></div>
+      <span id="urlStatusText">Sin conectar con Google Sheets</span>
+    </div>
+
+    <div class="url-input-wrap">
+      <label>🔗 URL de Google Apps Script</label>
+      <input class="url-input" id="inputAppsScriptUrl" type="url"
+        placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+        oninput="onUrlInput()">
+    </div>
+    <button class="btn-save-url" onclick="guardarUrl()">✅ Guardar conexión</button>
+
+    <div class="config-steps">
+      <div class="config-step"><div class="step-num">1</div><div class="step-text"><h4>Abre tu Google Sheet</h4><p>El que tiene la pestaña <code>figuritas</code>.</p></div></div>
+      <div class="config-step"><div class="step-num">2</div><div class="step-text"><h4>Extensiones → Apps Script</h4><p>Se abre el editor en una nueva pestaña.</p></div></div>
+      <div class="config-step"><div class="step-num">3</div><div class="step-text"><h4>Pega el código del archivo .js</h4><p>Borra lo que hay y pega <code>apps_script_mundial2026.js</code>. Guarda.</p></div></div>
+      <div class="config-step"><div class="step-num">4</div><div class="step-text"><h4>Implementar → Nueva implementación</h4><p>Tipo: <code>Aplicación web</code> · Acceso: <code>Cualquier usuario</code></p></div></div>
+      <div class="config-step"><div class="step-num">5</div><div class="step-text"><h4>Copia la URL y pégala arriba ↑</h4><p>Empieza con <code>https://script.google.com/macros/s/...</code></p></div></div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Link de intercambio para amigos -->
+    <div style="margin-bottom:8px; font-size:.85rem; font-weight:700; color:var(--yellow-d);">🔁 Link para amigos</div>
+    <button class="btn-share-link" onclick="generarLinkIntercambio()">
+      🔗 Copiar link de intercambio
+    </button>
+    <div class="share-box" id="shareBox"></div>
+    <p style="font-size:.72rem; color:var(--text2); margin-bottom:18px; line-height:1.5;">
+      Genera un link de solo lectura que tus amigos pueden visitar para ver qué stickers repetidos tienes. Necesitas la conexión con Google Sheets activa para que sea en tiempo real.
+    </p>
+
+    <hr class="divider">
+
+    <div style="margin-bottom:8px; font-size:.85rem; font-weight:700; color:var(--red);">⚠️ Zona de peligro</div>
+    <button class="btn-reset-trigger" onclick="abrirModalReset()">
+      🗑️ Reiniciar todos los registros
+    </button>
+    <p style="font-size:.72rem; color:var(--text2); margin-top:8px; text-align:center;">
+      Borra todo el progreso guardado en este celular
+    </p>
+
+  </div>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+// ─── URL Apps Script (se carga de localStorage) ─────────────────────
+let APPS_SCRIPT_URL = "";
+
+// ─── CATÁLOGO ────────────────────────────────────────────────────────
+function gen(prefix, from, to) {
+  const a = [];
+  for (let i = from; i <= to; i++) a.push(prefix + String(i).padStart(2,'0'));
+  return a;
+}
+const CATALOG = {
+  "Grupo A":  { "México":gen("MEX",1,20), "Sudáfrica":gen("RSA",1,20), "Corea del Sur":gen("KOR",1,20), "Rep Checa":gen("CZE",1,20) },
+  "Grupo B":  { "Canadá":gen("CAN",1,20), "Bosnia y Herzegovina":gen("BIH",1,20), "Qatar":gen("QAT",1,20), "Suiza":gen("SUI",1,20) },
+  "Grupo C":  { "Brasil":gen("BRA",1,20), "Marruecos":gen("MAR",1,20), "Haití":gen("HAI",1,20), "Escocia":gen("SCO",1,20) },
+  "Grupo D":  { "Estados Unidos":gen("USA",1,20), "Paraguay":gen("PAR",1,20), "Australia":gen("AUS",1,20), "Turquía":gen("TUR",1,20) },
+  "Grupo E":  { "Alemania":gen("GER",1,20), "Curazao":gen("CUW",1,20), "Costa de Marfil":gen("CIV",1,20), "Ecuador":gen("ECU",1,20) },
+  "Grupo F":  { "Países Bajos":gen("NED",1,20), "Japón":gen("JPN",1,20), "Suecia":gen("SWE",1,20), "Túnez":gen("TUN",1,20) },
+  "Grupo G":  { "Bélgica":gen("BEL",1,20), "Egipto":gen("EGY",1,20), "Irán":gen("IRN",1,20), "Nueva Zelanda":gen("NZL",1,20) },
+  "Grupo H":  { "España":gen("ESP",1,20), "Cabo Verde":gen("CPV",1,20), "Arabia Saudita":gen("KSA",1,20), "Uruguay":gen("URU",1,20) },
+  "Grupo I":  { "Francia":gen("FRA",1,20), "Senegal":gen("SEN",1,20), "Irak":gen("IRQ",1,20), "Noruega":gen("NOR",1,20) },
+  "Grupo J":  { "Argentina":gen("ARG",1,20), "Argelia":gen("ALG",1,20), "Austria":gen("AUT",1,20), "Jordania":gen("JOR",1,20) },
+  "Grupo K":  { "Portugal":gen("POR",1,20), "Rep D del Congo":gen("COD",1,20), "Uzbekistán":gen("UZB",1,20), "Colombia":gen("COL",1,20) },
+  "Grupo L":  { "Inglaterra":gen("ENG",1,20), "Croacia":gen("CRO",1,20), "Ghana":gen("GHA",1,20), "Panamá":gen("PAN",1,20) },
+  "FIFA":      { "FIFA":["FWC00","FWC01","FWC02","FWC03","FWC04","FWC05","FWC06","FWC07","FWC08","FWC09","FWC10","FWC11","FWC12","FWC13","FWC14","FWC15","FWC16","FWC17","FWC18","FWC19"] },
+  "COCA COLA": { "COCA COLA":gen("CC",1,14) },
+};
+
+// ─── ESTADO ──────────────────────────────────────────────────────────
+let STATE = {};         // { "MEX01": "pending"|"obtained"|"repeated" }
+let selectedSet = new Set();
+let currentGrupo = "", currentPais = "";
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+function init() {
+  APPS_SCRIPT_URL = localStorage.getItem('mundial2026_url') || "";
+  loadState();
+  populateGrupos();
+  renderDashboard();
+  updateUrlStatus();
+}
+
+// ─── STATE PERSISTENCE ───────────────────────────────────────────────
+function loadState() {
+  try {
+    const s = localStorage.getItem('mundial2026_stickers');
+    if (s) { STATE = JSON.parse(s); return; }
+  } catch(e) {}
+  initDefaultState();
+}
+function initDefaultState() {
+  STATE = {};
+  for (const g of Object.values(CATALOG))
+    for (const codes of Object.values(g))
+      for (const c of codes) STATE[c] = "pending";
+  saveState();
+}
+function saveState() {
+  try { localStorage.setItem('mundial2026_stickers', JSON.stringify(STATE)); } catch(e) {}
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────
+function renderDashboard() {
+  const vals   = Object.values(STATE);
+  const total  = vals.length;
+  const ok     = vals.filter(v => v === "obtained" || v === "repeated").length;
+  const rep    = vals.filter(v => v === "repeated").length;
+  const miss   = total - ok;
+  const pct    = total > 0 ? ((ok / total) * 100) : 0;
+
+  document.getElementById('dOk').textContent    = ok;
+  document.getElementById('dMiss').textContent  = miss;
+  document.getElementById('dRep').textContent   = rep;
+  document.getElementById('dTotal').textContent = total;
+  document.getElementById('dashPct').textContent   = pct.toFixed(1) + '%';
+  document.getElementById('dashCount').textContent = ok + ' / ' + total + ' stickers';
+  document.getElementById('dashBar').style.width   = pct.toFixed(1) + '%';
+
+  renderGroupProgress();
+}
+
+function renderGroupProgress() {
+  const container = document.getElementById('groupProgress');
+  container.innerHTML = '';
+
+  for (const [grupoName, paises] of Object.entries(CATALOG)) {
+    const block = document.createElement('div');
+    block.className = 'group-row';
+
+    const header = document.createElement('div');
+    header.className = 'group-name';
+    header.textContent = grupoName;
+    block.appendChild(header);
+
+    const countries = document.createElement('div');
+    countries.className = 'group-countries';
+
+    for (const [paisName, codes] of Object.entries(paises)) {
+      const total = codes.length;
+      const ok    = codes.filter(c => STATE[c] === "obtained" || STATE[c] === "repeated").length;
+      const pct   = total > 0 ? (ok / total) * 100 : 0;
+      const color = pct >= 80 ? '#16a34a' : pct >= 40 ? '#d97706' : '#3b82f6';
+
+      const row = document.createElement('div');
+      row.className = 'country-row';
+      row.innerHTML = `
+        <span class="country-name">${paisName}</span>
+        <div class="country-bar-bg">
+          <div class="country-bar-fill" style="width:${pct.toFixed(0)}%; background:${color};"></div>
+        </div>
+        <span class="country-pct" style="color:${color};">${ok}/${total}</span>
+      `;
+      countries.appendChild(row);
+    }
+    block.appendChild(countries);
+    container.appendChild(block);
+
+    // Separador entre grupos (no después del último)
+    const sep = document.createElement('div');
+    sep.style.cssText = 'height:12px;';
+    container.appendChild(sep);
+  }
+}
+
+// ─── REPETIDAS ───────────────────────────────────────────────────────
+function showRepetidas() {
+  const container = document.getElementById('repetidasContent');
+  container.innerHTML = '';
+
+  let totalRep = 0;
+  const blocks = [];
+
+  for (const [grupoName, paises] of Object.entries(CATALOG)) {
+    for (const [paisName, codes] of Object.entries(paises)) {
+      const repetidas = codes.filter(c => STATE[c] === "repeated");
+      if (repetidas.length === 0) continue;
+      totalRep += repetidas.length;
+      blocks.push({ grupoName, paisName, repetidas });
+    }
+  }
+
+  if (blocks.length === 0) {
+    container.innerHTML = `
+      <div class="rep-empty">
+        <div class="icon">🎉</div>
+        <p>No tienes stickers repetidas por ahora.<br>¡Sigue abriendo sobres!</p>
+      </div>`;
+    document.getElementById('repSubtitle').textContent = 'Sin repetidas todavía';
+    showScreen('repetidas');
+    return;
+  }
+
+  document.getElementById('repSubtitle').textContent =
+    totalRep + ' sticker' + (totalRep > 1 ? 's' : '') + ' repetida' + (totalRep > 1 ? 's' : '') + ' en ' + blocks.length + ' país' + (blocks.length > 1 ? 'es' : '');
+
+  blocks.forEach(({ grupoName, paisName, repetidas }) => {
+    const div = document.createElement('div');
+    div.className = 'rep-country-block';
+    const chipsHtml = repetidas.map(c => `<span class="rep-chip">${c}</span>`).join('');
+    div.innerHTML = `
+      <div class="rep-country-header">
+        <div>
+          <div class="rep-country-name">${paisName}</div>
+          <div class="rep-country-grupo">${grupoName}</div>
+        </div>
+        <span class="rep-badge">🔁 ${repetidas.length} repetida${repetidas.length > 1 ? 's' : ''}</span>
+      </div>
+      <div class="rep-chips">${chipsHtml}</div>
+    `;
+    container.appendChild(div);
+  });
+
+  showScreen('repetidas');
+}
+
+// ─── SELECTOR ────────────────────────────────────────────────────────
+function populateGrupos() {
+  const sel = document.getElementById('selGrupo');
+  sel.innerHTML = '<option value="">— Selecciona un grupo —</option>';
+  for (const g of Object.keys(CATALOG)) {
+    const opt = document.createElement('option');
+    opt.value = g; opt.textContent = g;
+    sel.appendChild(opt);
+  }
+}
+function onGrupoChange() {
+  const g = document.getElementById('selGrupo').value;
+  const sp = document.getElementById('selPais');
+  sp.innerHTML = '<option value="">— Selecciona un país —</option>';
+  if (g && CATALOG[g]) {
+    for (const p of Object.keys(CATALOG[g])) {
+      const opt = document.createElement('option');
+      opt.value = p; opt.textContent = p;
+      sp.appendChild(opt);
+    }
+    sp.disabled = false;
+  } else {
+    sp.disabled = true;
+  }
+  sp.value = "";
+  document.getElementById('btnVer').disabled = true;
+}
+function onPaisChange() {
+  const g = document.getElementById('selGrupo').value;
+  const p = document.getElementById('selPais').value;
+  document.getElementById('btnVer').disabled = !(g && p);
+}
+function quickGo(grupo, pais) {
+  document.getElementById('selGrupo').value = grupo;
+  onGrupoChange();
+  setTimeout(() => {
+    document.getElementById('selPais').value = pais;
+    onPaisChange();
+    irAGrid();
+  }, 50);
+}
+
+// ─── GRID ─────────────────────────────────────────────────────────────
+function irAGrid() {
+  currentGrupo = document.getElementById('selGrupo').value;
+  currentPais  = document.getElementById('selPais').value;
+  if (!currentGrupo || !currentPais) return;
+  selectedSet.clear();
+  renderGrid();
+  showScreen('grid');
+}
+function renderGrid() {
+  const codes = CATALOG[currentGrupo][currentPais];
+  const grid  = document.getElementById('stickerGrid');
+  grid.innerHTML = "";
+  document.getElementById('gridGrupoBadge').textContent = currentGrupo;
+  document.getElementById('gridPaisName').textContent   = currentPais;
+  codes.forEach(code => {
+    const btn = document.createElement('button');
+    btn.className = 'sticker-btn';
+    btn.textContent = code;
+    btn.id = 'btn_' + code;
+    applyBtnState(btn, code);
+    btn.addEventListener('click', () => toggleSticker(code));
+    grid.appendChild(btn);
+  });
+  updateSelCount();
+}
+function applyBtnState(btn, code) {
+  btn.classList.remove('state-pending','state-selected','state-obtained','state-repeated');
+  if (selectedSet.has(code)) {
+    btn.classList.add('state-selected');
+  } else {
+    btn.classList.add('state-' + (STATE[code] || "pending"));
+  }
+}
+function toggleSticker(code) {
+  const btn = document.getElementById('btn_' + code);
+  if (selectedSet.has(code)) {
+    selectedSet.delete(code);
+  } else {
+    selectedSet.add(code);
+    btn.classList.add('just-sel');
+    setTimeout(() => btn.classList.remove('just-sel'), 400);
+  }
+  applyBtnState(btn, code);
+  updateSelCount();
+  vibrate(25);
+}
+function updateSelCount() {
+  const n  = selectedSet.size;
+  const el = document.getElementById('selCount');
+  el.textContent = n === 0 ? '0 sel.' : n + ' sel.';
+  el.className   = 'sel-count' + (n === 0 ? ' zero' : '');
+  document.getElementById('btnRegistrar').disabled   = n === 0;
+  document.getElementById('badgeCount').textContent  = n;
+}
+function limpiarSeleccion() {
+  selectedSet.clear();
+  const codes = CATALOG[currentGrupo][currentPais];
+  codes.forEach(code => {
+    const btn = document.getElementById('btn_' + code);
+    if (btn) applyBtnState(btn, code);
+  });
+  updateSelCount();
+}
+
+// ─── MODAL REGISTRO ──────────────────────────────────────────────────
+function abrirModalRegistro() {
+  if (selectedSet.size === 0) return;
+  const list = Array.from(selectedSet);
+  document.getElementById('modalRegDesc').textContent =
+    `Registrar ${list.length} sticker${list.length > 1 ? 's' : ''} de ${currentPais}:`;
+  const chips = document.getElementById('modalRegChips');
+  chips.innerHTML = '';
+  list.forEach(code => {
+    const c = document.createElement('span');
+    c.className = 'modal-chip'; c.textContent = code;
+    chips.appendChild(c);
+  });
+  openModal('modalRegistro');
+}
+async function confirmarRegistro() {
+  closeModal('modalRegistro');
+  const toReg = Array.from(selectedSet);
+  if (!toReg.length) return;
+  toReg.forEach(code => {
+    STATE[code] = STATE[code] === "obtained" ? "repeated" : "obtained";
+  });
+  saveState();
+  selectedSet.clear();
+  renderGrid();
+  updateSelCount();
+  if (APPS_SCRIPT_URL) {
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stickers: toReg, pais: currentPais, grupo: currentGrupo, timestamp: new Date().toISOString() })
+      });
+      showSuccess(toReg.length, '¡Guardado en tu Sheet! 🎉');
+    } catch(e) { showSuccess(toReg.length, 'Guardado localmente ✓'); }
+  } else {
+    showSuccess(toReg.length, 'Guardado en tu celular ✓');
+  }
+  vibrate([50,30,100]);
+}
+
+// ─── COMPARTIR DESDE DASHBOARD ───────────────────────────────────────
+function compartirRepetidas() {
+  const apiUrl = localStorage.getItem('mundial2026_url') || '';
+
+  if (!apiUrl) {
+    showToast('⚠️ Esta función necesita configuración — pídele a papá que la active 😊', 4500);
+    return;
+  }
+
+  const base = window.location.href.replace(/[^/]*$/, '');
+  const link = base + 'intercambio.html?api=' + encodeURIComponent(apiUrl);
+
+  // Usar Web Share API en móvil (abre WhatsApp, iMessage, etc.)
+  if (navigator.share) {
+    navigator.share({
+      title: '🔁 Mis stickers repetidos — Mundial 2026',
+      text: '¡Mira cuáles tengo repetidas! Si te falta alguna podemos intercambiar 😊⚽',
+      url: link
+    }).catch(() => {});  // si el usuario cancela, no pasa nada
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => {
+      showToast('✅ Link copiado — pégalo en WhatsApp', 3000);
+    }).catch(() => {
+      showToast('📋 Copia el link desde Configuración', 3000);
+    });
+  } else {
+    showToast('📋 Link listo en Configuración', 3000);
+  }
+}
+
+// ─── LINK DE INTERCAMBIO ─────────────────────────────────────────────
+function generarLinkIntercambio() {
+  const apiUrl = localStorage.getItem('mundial2026_url') || '';
+  const box = document.getElementById('shareBox');
+
+  if (!apiUrl) {
+    showToast('⚠️ Primero conecta con Google Sheets (URL arriba)', 4000);
+    box.classList.remove('visible');
+    return;
+  }
+
+  // Construir URL de la página de intercambio
+  const base = window.location.href.replace(/[^/]*$/, ''); // carpeta actual
+  const link = base + 'intercambio.html?api=' + encodeURIComponent(apiUrl);
+
+  // Copiar al portapapeles
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link).then(() => {
+      showToast('✅ Link copiado al portapapeles', 2500);
+    }).catch(() => {
+      showToast('📋 Copia el link de abajo', 2500);
+    });
+  } else {
+    showToast('📋 Copia el link de abajo', 2500);
+  }
+
+  // Mostrar el link en el recuadro
+  box.textContent = link;
+  box.classList.add('visible');
+}
+
+// ─── RESET ───────────────────────────────────────────────────────────
+function abrirModalReset() { openModal('modalReset'); }
+async function confirmarReset() {
+  closeModal('modalReset');
+
+  // 1. Reiniciar estado local
+  initDefaultState();
+  renderDashboard();
+  showScreen('dashboard');
+  vibrate([50, 100, 50]);
+
+  // 2. Si hay URL configurada, reiniciar también el Google Sheet
+  if (APPS_SCRIPT_URL) {
+    showToast('🔄 Reiniciando en Google Sheets…', 3000);
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset" })
+      });
+      showToast('🗑️ Sheet reiniciado correctamente', 3000);
+    } catch(e) {
+      showToast('⚠️ App reiniciada, pero no se pudo conectar al Sheet', 4000);
+    }
+  } else {
+    showToast('🗑️ Registro reiniciado en el celular', 3000);
+  }
+}
+
+// ─── CONFIG / URL ─────────────────────────────────────────────────────
+function guardarUrl() {
+  const url = document.getElementById('inputAppsScriptUrl').value.trim();
+  if (!url) { showToast('⚠️ Pega la URL primero', 2500); return; }
+  if (!url.startsWith('https://script.google.com')) {
+    showToast('❌ URL inválida — debe empezar con https://script.google.com', 4000); return;
+  }
+  APPS_SCRIPT_URL = url;
+  localStorage.setItem('mundial2026_url', url);
+  updateUrlStatus();
+  showToast('✅ URL guardada', 2000);
+  setTimeout(() => showScreen('dashboard'), 1000);
+}
+function onUrlInput() {
+  const v = document.getElementById('inputAppsScriptUrl').value.trim();
+  const b = document.getElementById('urlStatusBadge');
+  if (v.startsWith('https://script.google.com')) {
+    b.className = 'status-badge ok';
+    document.getElementById('urlStatusText').textContent = '✓ URL válida';
+  } else if (v.length > 10) {
+    b.className = 'status-badge warn';
+    document.getElementById('urlStatusText').textContent = 'Debe empezar con https://script.google.com';
+  }
+}
+function updateUrlStatus() {
+  const saved = localStorage.getItem('mundial2026_url') || "";
+  const b = document.getElementById('urlStatusBadge');
+  const t = document.getElementById('urlStatusText');
+  const i = document.getElementById('inputAppsScriptUrl');
+  if (saved) {
+    b.className = 'status-badge ok';
+    t.textContent = '✅ Conectado con Google Sheets';
+    i.value = saved;
+  } else {
+    b.className = 'status-badge warn';
+    t.textContent = 'Sin conectar — datos guardados en este celular';
+  }
+}
+
+// ─── NAVEGACIÓN ──────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+  if (name === 'dashboard') renderDashboard();
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeModalOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+// ─── ACCESO SECRETO ⚽×5 ─────────────────────────────────────────────
+let secretTaps = 0, secretTimer = null;
+function secretTap() {
+  secretTaps++;
+  clearTimeout(secretTimer);
+  secretTimer = setTimeout(() => { secretTaps = 0; }, 1500);
+  if (secretTaps >= 5) {
+    secretTaps = 0;
+    showScreen('config');
+    showToast('🔧 Configuración', 1500);
+  }
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────
+function vibrate(p) { if (navigator.vibrate) navigator.vibrate(p); }
+function showToast(msg, ms = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), ms);
+}
+function showSuccess(count, msg) {
+  document.getElementById('successTitle').textContent = `¡${count} sticker${count>1?'s':''} registrado${count>1?'s':''}!`;
+  document.getElementById('successMsg').textContent   = msg;
+  const o = document.getElementById('successOverlay');
+  o.classList.add('show');
+  setTimeout(() => o.classList.remove('show'), 1800);
+}
+
+// ─── ARRANQUE ────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
